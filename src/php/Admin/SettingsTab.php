@@ -22,57 +22,101 @@ use VirtualMediaFolders\Addon\AbstractSettingsTab;
  */
 class SettingsTab extends AbstractSettingsTab {
 
-	/** @inheritDoc */
+	/**
+	 * Get the settings tab slug.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_tab_slug(): string {
 		return 'editorial-workflow';
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Get the settings tab label.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_tab_label(): string {
 		return __( 'Editorial Workflow', 'vmfa-editorial-workflow' );
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Get the plugin text domain.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_text_domain(): string {
 		return 'vmfa-editorial-workflow';
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Get the build directory path.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_build_path(): string {
 		return VMFA_EDITORIAL_WORKFLOW_PATH . 'build/';
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Get the build directory URL.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_build_url(): string {
 		return VMFA_EDITORIAL_WORKFLOW_URL . 'build/';
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Get the languages directory path.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_languages_path(): string {
 		return VMFA_EDITORIAL_WORKFLOW_PATH . 'languages';
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Get the plugin version.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_plugin_version(): string {
 		return VMFA_EDITORIAL_WORKFLOW_VERSION;
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Get the localized script object name.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_localized_name(): string {
 		return 'vmfaSettings';
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Get the asset entry name.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_asset_entry(): string {
 		return 'settings';
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Get the app container element ID.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_app_container_id(): string {
 		return 'vmfa-settings-root';
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Get the data passed to the settings script.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_localized_data(): array {
 		return [
 			'restUrl' => rest_url( 'vmfa-editorial/v1' ),
@@ -157,12 +201,14 @@ class SettingsTab extends AbstractSettingsTab {
 			? \VirtualMediaFolders\Taxonomy::TAXONOMY
 			: 'vmfo_folder';
 
-		$terms = get_terms( [
-			'taxonomy'   => $taxonomy,
-			'hide_empty' => false,
-			'orderby'    => 'name',
-			'order'      => 'ASC',
-		] );
+		$terms = get_terms(
+			[
+				'taxonomy'   => $taxonomy,
+				'hide_empty' => false,
+				'orderby'    => 'name',
+				'order'      => 'ASC',
+			]
+		);
 
 		if ( is_wp_error( $terms ) ) {
 			return [];

@@ -147,7 +147,7 @@ class AccessEnforcer {
 		$filtered = array_filter(
 			$data,
 			function ( $folder ) use ( $allowed_folders ) {
-				$folder_id = (int) $folder[ 'id' ];
+				$folder_id = (int) $folder['id'];
 				return in_array( $folder_id, $allowed_folders, true );
 			}
 		);
@@ -241,7 +241,7 @@ class AccessEnforcer {
 			'author'         => $user_id,
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
-			'tax_query'      => array(
+			'tax_query'      => array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Folder-based lookup requires tax_query.
 				array(
 					'taxonomy' => $taxonomy,
 					'operator' => 'NOT EXISTS',
@@ -273,7 +273,7 @@ class AccessEnforcer {
 
 		// Match /vmfo/v1/folders/{id}/media routes.
 		if ( preg_match( '#^/vmfo/v1/folders/(\d+)/media$#', $route, $matches ) ) {
-			$folder_id = (int) $matches[ 1 ];
+			$folder_id = (int) $matches[1];
 
 			// POST = adding media to folder.
 			if ( 'POST' === $method ) {
@@ -289,7 +289,7 @@ class AccessEnforcer {
 
 		// Match /vmfo/v1/folders/{id} routes for single folder operations.
 		if ( preg_match( '#^/vmfo/v1/folders/(\d+)$#', $route, $matches ) ) {
-			$folder_id = (int) $matches[ 1 ];
+			$folder_id = (int) $matches[1];
 
 			// GET = viewing folder.
 			if ( 'GET' === $method ) {
@@ -333,7 +333,7 @@ class AccessEnforcer {
 
 		// Get the target folder ID from the request.
 		// phpcs:ignore WordPress.Security.NonceVerification.Missing -- Nonce verified by VMF.
-		$target_folder = isset( $_POST[ 'folder_id' ] ) ? sanitize_text_field( wp_unslash( $_POST[ 'folder_id' ] ) ) : '';
+		$target_folder = isset( $_POST['folder_id'] ) ? sanitize_text_field( wp_unslash( $_POST['folder_id'] ) ) : '';
 
 		// Allow removing to Uncategorized for all users.
 		$is_remove_to_uncategorized = ( '' === $target_folder || 'uncategorized' === $target_folder || 'root' === $target_folder );
@@ -403,19 +403,19 @@ class AccessEnforcer {
 
 		// If user has no allowed folders, restrict to only their own uploads.
 		if ( empty( $allowed_folders ) ) {
-			$query[ 'author' ] = $user_id;
+			$query['author'] = $user_id;
 			return $query;
 		}
 
 		// Check if query already has a folder filter.
-		if ( isset( $query[ 'tax_query' ] ) && is_array( $query[ 'tax_query' ] ) ) {
+		if ( isset( $query['tax_query'] ) && is_array( $query['tax_query'] ) ) {
 			// Find and modify vmfo_folder tax query.
-			foreach ( $query[ 'tax_query' ] as $key => $tax_query ) {
-				if ( isset( $tax_query[ 'taxonomy' ] ) && $taxonomy === $tax_query[ 'taxonomy' ] ) {
+			foreach ( $query['tax_query'] as $key => $tax_query ) {
+				if ( isset( $tax_query['taxonomy'] ) && $taxonomy === $tax_query['taxonomy'] ) {
 					// Intersect requested folders with allowed folders.
-					if ( isset( $tax_query[ 'terms' ] ) && is_array( $tax_query[ 'terms' ] ) ) {
-						$query[ 'tax_query' ][ $key ][ 'terms' ] = array_intersect(
-							$tax_query[ 'terms' ],
+					if ( isset( $tax_query['terms'] ) && is_array( $tax_query['terms'] ) ) {
+						$query['tax_query'][ $key ]['terms'] = array_intersect(
+							$tax_query['terms'],
 							$allowed_folders
 						);
 					}
@@ -423,7 +423,7 @@ class AccessEnforcer {
 			}
 		} else {
 			// No folder filter set - restrict to allowed folders only.
-			$query[ 'tax_query' ] = array(
+			$query['tax_query'] = array( // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Folder restriction requires tax_query.
 				array(
 					'taxonomy' => $taxonomy,
 					'field'    => 'term_id',
@@ -446,7 +446,7 @@ class AccessEnforcer {
 	 * @param WP_REST_Request $request REST request.
 	 * @return array Modified query arguments.
 	 */
-	public function filter_rest_attachment_query( array $args, $request ): array {
+	public function filter_rest_attachment_query( array $args, $request ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Hook callback signature.
 		// Use the same logic as AJAX query filtering.
 		return $this->filter_media_query_args( $args );
 	}
@@ -460,7 +460,7 @@ class AccessEnforcer {
 	 * @param WP_Term_Query $term_query The term query object.
 	 * @return array Filtered terms.
 	 */
-	public function filter_folder_terms( array $terms, ?array $taxonomies, array $args, $term_query ): array {
+	public function filter_folder_terms( array $terms, ?array $taxonomies, array $args, $term_query ): array { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Hook callback signature.
 		// Only filter vmfo_folder taxonomy.
 		$taxonomy = defined( 'VirtualMediaFolders\Taxonomy::TAXONOMY' )
 			? \VirtualMediaFolders\Taxonomy::TAXONOMY
@@ -508,7 +508,7 @@ class AccessEnforcer {
 	 * @param \WP_Term       $term       Folder term object.
 	 * @return bool|\WP_Error
 	 */
-	public function enforce_folder_delete_permission( $can_delete, int $folder_id, \WP_Term $term ) {
+	public function enforce_folder_delete_permission( $can_delete, int $folder_id, \WP_Term $term ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Hook callback signature.
 		// If already denied (e.g., system folder), respect that.
 		if ( is_wp_error( $can_delete ) || false === $can_delete ) {
 			return $can_delete;

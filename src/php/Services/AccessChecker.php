@@ -182,12 +182,10 @@ class AccessChecker {
 				if ( in_array( $action, $allowed_actions, true ) ) {
 					return true;
 				}
-			} else {
+			} elseif ( 'editor' === $role ) {
 				// No explicit permissions - use defaults.
 				// Editors get full access by default.
-				if ( 'editor' === $role ) {
-					return true;
-				}
+				return true;
 			}
 		}
 
@@ -291,7 +289,7 @@ class AccessChecker {
 		global $wp_roles;
 
 		if ( ! isset( $wp_roles ) ) {
-			$wp_roles = new \WP_Roles();
+			$wp_roles = new \WP_Roles(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Initialize roles global when not yet set.
 		}
 
 		foreach ( array_keys( $wp_roles->roles ) as $role ) {
@@ -436,7 +434,7 @@ class AccessChecker {
 		global $wp_roles;
 
 		if ( ! isset( $wp_roles ) ) {
-			$wp_roles = new \WP_Roles();
+			$wp_roles = new \WP_Roles(); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- Initialize roles global when not yet set.
 		}
 
 		$permissions = [];

@@ -195,16 +195,18 @@ class SettingsController extends WP_REST_Controller {
 		$inbox_service  = new InboxService( $this->access_checker );
 		$workflow_state = new WorkflowState( $this->access_checker );
 
-		return rest_ensure_response( [
-			'permissions' => $this->get_all_permissions(),
-			'inbox'       => $inbox_service->get_inbox_map(),
-			'workflow'    => [
-				'enabled'           => $workflow_state->is_workflow_enabled(),
-				'needsReviewFolder' => $workflow_state->get_needs_review_folder(),
-				'approvedFolder'    => $workflow_state->get_custom_approved_folder(),
-				'editorsCanReview'  => $workflow_state->editors_can_review(),
-			],
-		] );
+		return rest_ensure_response(
+			[
+				'permissions' => $this->get_all_permissions(),
+				'inbox'       => $inbox_service->get_inbox_map(),
+				'workflow'    => [
+					'enabled'           => $workflow_state->is_workflow_enabled(),
+					'needsReviewFolder' => $workflow_state->get_needs_review_folder(),
+					'approvedFolder'    => $workflow_state->get_custom_approved_folder(),
+					'editorsCanReview'  => $workflow_state->editors_can_review(),
+				],
+			]
+		);
 	}
 
 	/**
@@ -239,16 +241,16 @@ class SettingsController extends WP_REST_Controller {
 			$workflow_state = new WorkflowState( $this->access_checker );
 			$workflow_data  = $request->get_param( 'workflow' );
 
-			if ( isset( $workflow_data[ 'enabled' ] ) ) {
-				$workflow_state->set_workflow_enabled( (bool) $workflow_data[ 'enabled' ] );
+			if ( isset( $workflow_data['enabled'] ) ) {
+				$workflow_state->set_workflow_enabled( (bool) $workflow_data['enabled'] );
 			}
 
 			if ( array_key_exists( 'editorsCanReview', $workflow_data ) ) {
-				$workflow_state->set_editors_can_review( (bool) $workflow_data[ 'editorsCanReview' ] );
+				$workflow_state->set_editors_can_review( (bool) $workflow_data['editorsCanReview'] );
 			}
 
-			if ( isset( $workflow_data[ 'approvedFolder' ] ) ) {
-				$workflow_state->set_approved_folder( (int) $workflow_data[ 'approvedFolder' ] );
+			if ( isset( $workflow_data['approvedFolder'] ) ) {
+				$workflow_state->set_approved_folder( (int) $workflow_data['approvedFolder'] );
 			}
 		}
 
@@ -335,11 +337,13 @@ class SettingsController extends WP_REST_Controller {
 	public function get_workflow_settings( WP_REST_Request $request ): WP_REST_Response {
 		$workflow_state = new WorkflowState( $this->access_checker );
 
-		return rest_ensure_response( [
-			'editorsCanReview'  => $workflow_state->editors_can_review(),
-			'needsReviewFolder' => $workflow_state->get_needs_review_folder(),
-			'approvedFolder'    => $workflow_state->get_approved_folder(),
-		] );
+		return rest_ensure_response(
+			[
+				'editorsCanReview'  => $workflow_state->editors_can_review(),
+				'needsReviewFolder' => $workflow_state->get_needs_review_folder(),
+				'approvedFolder'    => $workflow_state->get_approved_folder(),
+			]
+		);
 	}
 
 	/**
@@ -353,7 +357,7 @@ class SettingsController extends WP_REST_Controller {
 		$data           = $request->get_json_params();
 
 		if ( array_key_exists( 'editorsCanReview', $data ) ) {
-			$workflow_state->set_editors_can_review( (bool) $data[ 'editorsCanReview' ] );
+			$workflow_state->set_editors_can_review( (bool) $data['editorsCanReview'] );
 		}
 
 		return $this->get_workflow_settings( $request );
@@ -369,11 +373,13 @@ class SettingsController extends WP_REST_Controller {
 			? \VirtualMediaFolders\Taxonomy::TAXONOMY
 			: 'vmfo_folder';
 
-		$folders = get_terms( [
-			'taxonomy'   => $taxonomy,
-			'hide_empty' => false,
-			'fields'     => 'ids',
-		] );
+		$folders = get_terms(
+			[
+				'taxonomy'   => $taxonomy,
+				'hide_empty' => false,
+				'fields'     => 'ids',
+			]
+		);
 
 		if ( is_wp_error( $folders ) ) {
 			return [];
@@ -447,19 +453,21 @@ class SettingsController extends WP_REST_Controller {
 		$needs_review_folder = $workflow_state->get_needs_review_folder();
 		$needs_review_count  = 0;
 		if ( $needs_review_folder ) {
-			$query              = new \WP_Query( [
-				'post_type'      => 'attachment',
-				'post_status'    => 'inherit',
-				'posts_per_page' => -1,
-				'fields'         => 'ids',
-				'tax_query'      => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
-					[
-						'taxonomy' => $taxonomy,
-						'field'    => 'term_id',
-						'terms'    => $needs_review_folder,
+			$query              = new \WP_Query(
+				[
+					'post_type'      => 'attachment',
+					'post_status'    => 'inherit',
+					'posts_per_page' => -1,
+					'fields'         => 'ids',
+					'tax_query'      => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+						[
+							'taxonomy' => $taxonomy,
+							'field'    => 'term_id',
+							'terms'    => $needs_review_folder,
+						],
 					],
-				],
-			] );
+				]
+			);
 			$needs_review_count = $query->found_posts;
 		}
 
@@ -467,19 +475,21 @@ class SettingsController extends WP_REST_Controller {
 		$approved_folder = $workflow_state->get_approved_folder();
 		$approved_count  = 0;
 		if ( $approved_folder ) {
-			$query          = new \WP_Query( [
-				'post_type'      => 'attachment',
-				'post_status'    => 'inherit',
-				'posts_per_page' => -1,
-				'fields'         => 'ids',
-				'tax_query'      => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
-					[
-						'taxonomy' => $taxonomy,
-						'field'    => 'term_id',
-						'terms'    => $approved_folder,
+			$query          = new \WP_Query(
+				[
+					'post_type'      => 'attachment',
+					'post_status'    => 'inherit',
+					'posts_per_page' => -1,
+					'fields'         => 'ids',
+					'tax_query'      => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query
+						[
+							'taxonomy' => $taxonomy,
+							'field'    => 'term_id',
+							'terms'    => $approved_folder,
+						],
 					],
-				],
-			] );
+				]
+			);
 			$approved_count = $query->found_posts;
 		}
 
@@ -492,11 +502,13 @@ class SettingsController extends WP_REST_Controller {
 			}
 		}
 
-		return rest_ensure_response( [
-			'totalMedia'      => $total_media,
-			'needsReview'     => $needs_review_count,
-			'approved'        => $approved_count,
-			'rolesConfigured' => count( $roles_configured ),
-		] );
+		return rest_ensure_response(
+			[
+				'totalMedia'      => $total_media,
+				'needsReview'     => $needs_review_count,
+				'approved'        => $approved_count,
+				'rolesConfigured' => count( $roles_configured ),
+			]
+		);
 	}
 }

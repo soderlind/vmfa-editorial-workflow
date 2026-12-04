@@ -138,8 +138,8 @@ class ReviewPage {
 		wp_enqueue_script(
 			'vmfa-review',
 			VMFA_EDITORIAL_WORKFLOW_URL . 'build/review.js',
-			$asset[ 'dependencies' ],
-			$asset[ 'version' ],
+			$asset['dependencies'],
+			$asset['version'],
 			true
 		);
 
@@ -158,7 +158,7 @@ class ReviewPage {
 			'vmfa-review',
 			VMFA_EDITORIAL_WORKFLOW_URL . 'build/review.css',
 			$style_deps,
-			$asset[ 'version' ]
+			$asset['version']
 		);
 
 		// Enqueue dashicons for icons.
@@ -199,10 +199,12 @@ class ReviewPage {
 			return;
 		}
 
-		$items = $this->workflow_state->get_items_needing_review( [
-			'posts_per_page' => 50,
-			'paged'          => isset( $_GET[ 'paged' ] ) ? absint( $_GET[ 'paged' ] ) : 1,
-		] );
+		$items = $this->workflow_state->get_items_needing_review(
+			[
+				'posts_per_page' => 50,
+				'paged'          => isset( $_GET['paged'] ) ? absint( $_GET['paged'] ) : 1, // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination parameter.
+			]
+		);
 
 		$total_items = $this->workflow_state->get_review_count( true );
 
@@ -258,8 +260,8 @@ class ReviewPage {
 					<?php if ( ! empty( $hierarchical_folders ) ) : ?>
 						<optgroup label="<?php esc_attr_e( 'Move to folder', 'vmfa-editorial-workflow' ); ?>">
 							<?php foreach ( $hierarchical_folders as $folder ) : ?>
-								<option value="<?php echo esc_attr( (string) $folder[ 'id' ] ); ?>">
-									<?php echo esc_html( $folder[ 'name' ] ); ?>
+								<option value="<?php echo esc_attr( (string) $folder['id'] ); ?>">
+									<?php echo esc_html( $folder['name'] ); ?>
 								</option>
 							<?php endforeach; ?>
 						</optgroup>
@@ -324,7 +326,7 @@ class ReviewPage {
 		$is_image   = strpos( $mime_type, 'image/' ) === 0;
 		$full_url   = wp_get_attachment_url( $attachment_id );
 		$medium_src = wp_get_attachment_image_src( $attachment_id, 'medium' );
-		$thumbnail  = $medium_src ? $medium_src[ 0 ] : '';
+		$thumbnail  = $medium_src ? $medium_src[0] : '';
 
 		// Get file size.
 		$file_path = get_attached_file( $attachment_id );
@@ -427,20 +429,22 @@ class ReviewPage {
 	private function render_pagination( int $total_items ): void {
 		$per_page    = 50;
 		$total_pages = (int) ceil( $total_items / $per_page );
-		$current     = isset( $_GET[ 'paged' ] ) ? absint( $_GET[ 'paged' ] ) : 1;
+		$current     = isset( $_GET['paged'] ) ? absint( $_GET['paged'] ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- Read-only pagination parameter.
 
 		if ( $total_pages <= 1 ) {
 			return;
 		}
 
-		$page_links = paginate_links( [
-			'base'      => add_query_arg( 'paged', '%#%' ),
-			'format'    => '',
-			'prev_text' => '&laquo;',
-			'next_text' => '&raquo;',
-			'total'     => $total_pages,
-			'current'   => $current,
-		] );
+		$page_links = paginate_links(
+			[
+				'base'      => add_query_arg( 'paged', '%#%' ),
+				'format'    => '',
+				'prev_text' => '&laquo;',
+				'next_text' => '&raquo;',
+				'total'     => $total_pages,
+				'current'   => $current,
+			]
+		);
 
 		if ( $page_links ) {
 			echo '<div class="vmfa-review-pagination">' . $page_links . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -527,12 +531,12 @@ class ReviewPage {
 		$prefix = str_repeat( '— ', $depth );
 
 		foreach ( $folders as $folder ) {
-			if ( $folder[ 'parent' ] === $parent_id ) {
+			if ( $folder['parent'] === $parent_id ) {
 				$result[] = [
-					'id'   => $folder[ 'id' ],
-					'name' => $prefix . $folder[ 'name' ],
+					'id'   => $folder['id'],
+					'name' => $prefix . $folder['name'],
 				];
-				$result   = array_merge( $result, $this->build_folder_hierarchy( $folders, $folder[ 'id' ], $depth + 1 ) );
+				$result   = array_merge( $result, $this->build_folder_hierarchy( $folders, $folder['id'], $depth + 1 ) );
 			}
 		}
 
@@ -551,7 +555,7 @@ class ReviewPage {
 			wp_send_json_error( [ 'message' => __( 'Permission denied.', 'vmfa-editorial-workflow' ) ], 403 );
 		}
 
-		$ids = isset( $_POST[ 'ids' ] ) ? array_map( 'absint', (array) $_POST[ 'ids' ] ) : [];
+		$ids = isset( $_POST['ids'] ) ? array_map( 'absint', (array) $_POST['ids'] ) : [];
 
 		if ( empty( $ids ) ) {
 			wp_send_json_error( [ 'message' => __( 'No items selected.', 'vmfa-editorial-workflow' ) ], 400 );
@@ -580,15 +584,17 @@ class ReviewPage {
 
 		$this->invalidate_cache();
 
-		wp_send_json_success( [
-			'success' => $success,
-			'failed'  => $failed,
-			'message' => sprintf(
-				/* translators: %d: number of items approved */
-				__( '%d items approved.', 'vmfa-editorial-workflow' ),
-				$success
-			),
-		] );
+		wp_send_json_success(
+			[
+				'success' => $success,
+				'failed'  => $failed,
+				'message' => sprintf(
+					/* translators: %d: number of items approved */
+					__( '%d items approved.', 'vmfa-editorial-workflow' ),
+					$success
+				),
+			]
+		);
 	}
 
 	/**
@@ -603,8 +609,8 @@ class ReviewPage {
 			wp_send_json_error( [ 'message' => __( 'Permission denied.', 'vmfa-editorial-workflow' ) ], 403 );
 		}
 
-		$ids       = isset( $_POST[ 'ids' ] ) ? array_map( 'absint', (array) $_POST[ 'ids' ] ) : [];
-		$folder_id = isset( $_POST[ 'folder_id' ] ) ? absint( $_POST[ 'folder_id' ] ) : 0;
+		$ids       = isset( $_POST['ids'] ) ? array_map( 'absint', (array) $_POST['ids'] ) : [];
+		$folder_id = isset( $_POST['folder_id'] ) ? absint( $_POST['folder_id'] ) : 0;
 
 		if ( empty( $ids ) ) {
 			wp_send_json_error( [ 'message' => __( 'No items selected.', 'vmfa-editorial-workflow' ) ], 400 );
@@ -637,15 +643,17 @@ class ReviewPage {
 
 		$this->invalidate_cache();
 
-		wp_send_json_success( [
-			'success' => $success,
-			'failed'  => $failed,
-			'message' => sprintf(
-				/* translators: %d: number of items assigned */
-				__( '%d items assigned.', 'vmfa-editorial-workflow' ),
-				$success
-			),
-		] );
+		wp_send_json_success(
+			[
+				'success' => $success,
+				'failed'  => $failed,
+				'message' => sprintf(
+					/* translators: %d: number of items assigned */
+					__( '%d items assigned.', 'vmfa-editorial-workflow' ),
+					$success
+				),
+			]
+		);
 	}
 
 	/**
