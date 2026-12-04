@@ -1,10 +1,10 @@
 === Virtual Media Folders – Editorial Workflow ===
 Contributors: PerS
 Tags: media, folders, workflow, editorial, permissions
-Requires at least: 6.8
+Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.3
-Stable tag: 1.9.1
+Stable tag: 1.9.2
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 
@@ -22,7 +22,7 @@ This add-on extends [Virtual Media Folders](https://github.com/soderlind/virtual
 
 = Requirements =
 
-* WordPress 6.8+
+* WordPress 7.0+
 * PHP 8.3+
 * Virtual Media Folders plugin
 
@@ -94,6 +94,10 @@ Existing media is not affected. The workflow only applies to new uploads and exp
 
 
 == Changelog ==
+
+= 1.9.2 =
+* Changed: Minimum WordPress version is now 7.0.
+* Changed: Updated dependencies, including @wordpress/scripts 34, @wordpress/components 38, Vite 8, and Vitest 5.
 
 = 1.9.1 =
 * Fixed: Uploads from users with an inbox always go to their inbox. Since Virtual Media Folders 2.3.1, uploading while a folder was open put the file in that folder, skipping the inbox and the folder's upload permission. The inbox now also takes precedence over Rules Engine matches.

@@ -5,6 +5,14 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [1.9.2] - 2026-12-04
+
+### Changed
+
+- Minimum WordPress version is now 7.0.
+- Updated dependencies, including major updates to `@wordpress/scripts` 34, `@wordpress/components` 38, `@wordpress/element` 8, `@wordpress/i18n` 6, `@wordpress/api-fetch` 7, `@wordpress/theme` 1.2, Vite 8, Vitest 5, and jsdom 29.
+- Updated `yahnis-elsts/plugin-update-checker` to 5.7 and GitHub Actions (`actions/checkout` v7, `actions/setup-node` v7).
+
 ## [1.9.1] - 2026-12-04
 
 ### Fixed

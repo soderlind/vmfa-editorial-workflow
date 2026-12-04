@@ -4,7 +4,7 @@ Add-on for role-based folder access, move restrictions, and Inbox workflow. Hook
 
 ## Steps
 
-1. **Create plugin bootstrap** in vmfa-editorial-workflow.php — `Requires Plugins: virtual-media-folders` header, PHP 8.3 / WP 6.8 requirements, constants, load `Plugin.php` singleton on `plugins_loaded`; detect Rules Engine via `defined('VMFA_RULES_ENGINE_VERSION')` for future integration hooks.
+1. **Create plugin bootstrap** in vmfa-editorial-workflow.php — `Requires Plugins: virtual-media-folders` header, PHP 8.3 / WP 7.0 requirements, constants, load `Plugin.php` singleton on `plugins_loaded`; detect Rules Engine via `defined('VMFA_RULES_ENGINE_VERSION')` for future integration hooks.
 
 2. **Build `AccessChecker` service** in src/php/Services/AccessChecker.php — methods `can_view_folder()`, `can_move_to_folder()`, `can_upload_to_folder()`, `can_remove_from_folder()`; read term meta `vmfa_access_{role}` per folder; cache results in static property per request; expose `get_allowed_folders($user_id, $action)` for UI filtering.
 
