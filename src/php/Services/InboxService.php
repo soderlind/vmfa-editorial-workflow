@@ -54,6 +54,13 @@ class InboxService {
 	private string $taxonomy;
 
 	/**
+	 * Inbox folders chosen via vmfo_upload_folder, keyed by attachment ID.
+	 *
+	 * @var array<int, int>
+	 */
+	private array $pending_inbox = [];
+
+	/**
 	 * Constructor.
 	 *
 	 * @param AccessChecker      $access_checker Access checker instance.
@@ -73,12 +80,42 @@ class InboxService {
 	 * @return void
 	 */
 	public function init(): void {
-		// Hook into attachment metadata generation (runs after upload).
+		// Runs after Rules Engine (10) so the inbox wins over the viewed folder and rules.
+		add_filter( 'vmfo_upload_folder', [ $this, 'filter_upload_folder' ], 20, 2 );
+
+		// Runs after Virtual Media Folders assigns the upload folder (10).
 		add_filter( 'wp_generate_attachment_metadata', [ $this, 'route_to_inbox' ], 15, 3 );
 	}
 
 	/**
+	 * Send uploads from users with an inbox to that inbox.
+	 *
+	 * Hooked to Virtual Media Folders' vmfo_upload_folder filter, so the inbox
+	 * replaces the folder being viewed, the default upload folder and rule
+	 * matches.
+	 *
+	 * @since 1.10.0
+	 *
+	 * @param int|false $folder_id     Folder chosen so far (0 or false for none).
+	 * @param int       $attachment_id Attachment ID.
+	 * @return int|false Inbox folder ID, or the unchanged folder ID.
+	 */
+	public function filter_upload_folder( $folder_id, $attachment_id ) {
+		$inbox_folder_id = $this->get_routable_inbox_folder( get_current_user_id() );
+		if ( ! $inbox_folder_id ) {
+			return $folder_id;
+		}
+
+		$this->pending_inbox[ (int) $attachment_id ] = $inbox_folder_id;
+
+		return $inbox_folder_id;
+	}
+
+	/**
 	 * Route newly uploaded media to the user's inbox folder.
+	 *
+	 * Fires vmfa_inbox_assigned for uploads routed via filter_upload_folder(),
+	 * and assigns the inbox itself when no folder was assigned.
 	 *
 	 * @param array  $metadata      Attachment metadata.
 	 * @param int    $attachment_id Attachment ID.
@@ -91,42 +128,75 @@ class InboxService {
 			return $metadata;
 		}
 
-		// Check if attachment already has a folder assignment.
+		$pending_inbox = $this->pending_inbox[ $attachment_id ] ?? null;
+		unset( $this->pending_inbox[ $attachment_id ] );
+
 		$existing_folders = wp_get_object_terms( $attachment_id, $this->taxonomy, [ 'fields' => 'ids' ] );
-		if ( ! is_wp_error( $existing_folders ) && ! empty( $existing_folders ) ) {
+		$existing_folders = is_wp_error( $existing_folders ) ? [] : array_map( 'intval', $existing_folders );
+
+		if ( null !== $pending_inbox ) {
+			if ( in_array( $pending_inbox, $existing_folders, true ) ) {
+				$this->fire_inbox_assigned( $attachment_id, $pending_inbox );
+			}
 			return $metadata;
 		}
 
-		// Get current user's inbox folder (includes fallback to Needs Review).
-		$inbox_folder_id = $this->get_user_inbox_folder( get_current_user_id() );
+		// Respect folders assigned by other code.
+		if ( ! empty( $existing_folders ) ) {
+			return $metadata;
+		}
 
+		$inbox_folder_id = $this->get_routable_inbox_folder( get_current_user_id() );
 		if ( ! $inbox_folder_id ) {
 			return $metadata;
 		}
 
-		// Check if this is a workflow system folder (always allow for non-admins with upload_files cap).
-		$is_workflow_folder = $this->is_workflow_folder( $inbox_folder_id );
-
-		// Verify user can upload to this folder (skip check for workflow folders).
-		if ( ! $is_workflow_folder && ! $this->access_checker->can_upload_to_folder( $inbox_folder_id ) ) {
-			return $metadata;
-		}
-
-		// Assign to inbox folder.
 		$result = wp_set_object_terms( $attachment_id, $inbox_folder_id, $this->taxonomy );
 
 		if ( ! is_wp_error( $result ) ) {
-			/**
-			 * Fires after media is assigned to an inbox folder.
-			 *
-			 * @param int $attachment_id  The attachment ID.
-			 * @param int $inbox_folder_id The inbox folder term ID.
-			 * @param int $user_id        The user who uploaded the media.
-			 */
-			do_action( 'vmfa_inbox_assigned', $attachment_id, $inbox_folder_id, get_current_user_id() );
+			$this->fire_inbox_assigned( $attachment_id, $inbox_folder_id );
 		}
 
 		return $metadata;
+	}
+
+	/**
+	 * Get the inbox folder a user's uploads should be routed to.
+	 *
+	 * @param int $user_id User ID.
+	 * @return int|null Folder term ID, or null when uploads are not routed.
+	 */
+	private function get_routable_inbox_folder( int $user_id ): ?int {
+		// Includes fallback to Needs Review.
+		$inbox_folder_id = $this->get_user_inbox_folder( $user_id );
+		if ( ! $inbox_folder_id ) {
+			return null;
+		}
+
+		// Workflow system folders are always allowed; other inboxes need upload permission.
+		if ( ! $this->is_workflow_folder( $inbox_folder_id ) && ! $this->access_checker->can_upload_to_folder( $inbox_folder_id, $user_id ) ) {
+			return null;
+		}
+
+		return $inbox_folder_id;
+	}
+
+	/**
+	 * Fire the inbox assignment action.
+	 *
+	 * @param int $attachment_id   Attachment ID.
+	 * @param int $inbox_folder_id Inbox folder term ID.
+	 * @return void
+	 */
+	private function fire_inbox_assigned( int $attachment_id, int $inbox_folder_id ): void {
+		/**
+		 * Fires after media is assigned to an inbox folder.
+		 *
+		 * @param int $attachment_id  The attachment ID.
+		 * @param int $inbox_folder_id The inbox folder term ID.
+		 * @param int $user_id        The user who uploaded the media.
+		 */
+		do_action( 'vmfa_inbox_assigned', $attachment_id, $inbox_folder_id, get_current_user_id() );
 	}
 
 	/**

@@ -204,6 +204,7 @@
 }
 
 .vmfa-card-preview-overlay .dashicons {
+
 	/* Always white on the dark preview overlay. */
 	color: #fff;
 	font-size: 32px;
@@ -308,6 +309,7 @@
 	font-size: 64px;
 	width: 64px;
 	height: 64px;
+
 	/* Decorative placeholder icon; no light-grey foreground token exists. */
 	color: #c3c4c7;
 	margin-bottom: 16px;
@@ -340,6 +342,7 @@
 }
 
 @keyframes vmfaFadeIn {
+
 	from {
 		opacity: 0;
 	}
@@ -361,6 +364,7 @@
 }
 
 @keyframes vmfaSlideUp {
+
 	from {
 		transform: translateY(20px);
 		opacity: 0;
@@ -410,6 +414,7 @@
 	width: 40px;
 	height: 40px;
 	border-radius: 50%;
+
 	/* Translucent white so the button stays visible over the preview image. */
 	background: rgba(255, 255, 255, 0.9);
 	border: none;
@@ -475,7 +480,7 @@
 }
 
 .vmfa-media-card.is-processing::after {
-	content: '';
+	content: "";
 	position: absolute;
 	inset: 0;
 	background: rgba(255, 255, 255, 0.5);

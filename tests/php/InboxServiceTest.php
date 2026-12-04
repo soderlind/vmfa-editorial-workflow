@@ -132,6 +132,48 @@ class InboxServiceTest extends \VMFA_TestCase {
 	}
 
 	/**
+	 * Test the inbox replaces the viewed folder or rule match for users with an inbox.
+	 *
+	 * @return void
+	 */
+	public function test_filter_upload_folder_routes_to_inbox_and_fires_action_once(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 2 );
+		Functions\when( 'get_userdata' )->justReturn( (object) [ 'roles' => [ 'contributor' ] ] );
+		Functions\when( 'get_option' )->justReturn( [ 'contributor' => 789 ] );
+		Functions\when( 'get_term' )->justReturn( new \WP_Term( (object) [ 'term_id' => 789 ] ) );
+		// Virtual Media Folders has assigned the filtered folder.
+		Functions\when( 'wp_get_object_terms' )->justReturn( [ 789 ] );
+		Functions\expect( 'wp_set_object_terms' )->never();
+
+		Actions\expectDone( 'vmfa_inbox_assigned' )
+			->once()
+			->with( 100, 789, 2 );
+
+		$access_checker = $this->createMock( AccessChecker::class );
+		$access_checker->method( 'can_upload_to_folder' )->willReturn( true );
+
+		$service = new InboxService( $access_checker );
+
+		$this->assertSame( 789, $service->filter_upload_folder( 456, 100 ) );
+		$service->route_to_inbox( [ 'file' => 'test.jpg' ], 100, 'create' );
+	}
+
+	/**
+	 * Test the upload folder is unchanged for users without an inbox.
+	 *
+	 * @return void
+	 */
+	public function test_filter_upload_folder_passes_through_without_inbox(): void {
+		Functions\when( 'get_current_user_id' )->justReturn( 1 );
+		Functions\when( 'get_userdata' )->justReturn( (object) [ 'roles' => [ 'administrator' ] ] );
+
+		$access_checker = $this->createMock( AccessChecker::class );
+		$service        = new InboxService( $access_checker );
+
+		$this->assertSame( 456, $service->filter_upload_folder( 456, 100 ) );
+	}
+
+	/**
 	 * Test is_inbox_folder check.
 	 *
 	 * @return void
