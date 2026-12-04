@@ -6,7 +6,7 @@
  * Version: 1.9.0
  * Requires at least: 6.8
  * Requires PHP: 8.3
- * Tested up to: 7.1
+ * Tested up to: 7.2
  * Requires Plugins: virtual-media-folders
  * Author: Per Soderlind
  * Author URI: https://soderlind.no
