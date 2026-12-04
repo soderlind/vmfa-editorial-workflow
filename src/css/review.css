@@ -203,6 +203,7 @@
 	opacity: 1;
 }
 
+/* stylelint-disable-next-line no-descending-specificity -- Other component. */
 .vmfa-card-preview-overlay .dashicons {
 
 	/* Always white on the dark preview overlay. */
@@ -251,6 +252,7 @@
 	gap: 4px;
 }
 
+/* stylelint-disable-next-line no-descending-specificity -- Other component. */
 .vmfa-card-meta-item .dashicons {
 	font-size: 14px;
 	width: 14px;
@@ -305,6 +307,7 @@
 	text-align: center;
 }
 
+/* stylelint-disable-next-line no-descending-specificity -- Other component. */
 .vmfa-review-empty .dashicons {
 	font-size: 64px;
 	width: 64px;
@@ -430,6 +433,7 @@
 	background: var(--wpds-color-background-surface-neutral-strong);
 }
 
+/* stylelint-disable-next-line no-descending-specificity -- Other component. */
 .vmfa-modal-close .dashicons {
 	font-size: 20px;
 	width: 20px;
