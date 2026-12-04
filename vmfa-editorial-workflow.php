@@ -3,8 +3,8 @@
  * Plugin Name: Virtual Media Folders - Editorial Workflow
  * Plugin URI: https://github.com/soderlind/vmfa-editorial-workflow
  * Description: Role-based folder access, move restrictions, and Inbox workflow for Virtual Media Folders.
- * Version: 1.9.1
- * Requires at least: 6.8
+ * Version: 1.9.2
+ * Requires at least: 7.0
  * Requires PHP: 8.3
  * Tested up to: 7.2
  * Requires Plugins: virtual-media-folders
@@ -26,7 +26,7 @@ namespace VmfaEditorialWorkflow;
 defined( 'ABSPATH' ) || exit;
 
 // Plugin constants.
-define( 'VMFA_EDITORIAL_WORKFLOW_VERSION', '1.9.1' );
+define( 'VMFA_EDITORIAL_WORKFLOW_VERSION', '1.9.2' );
 define( 'VMFA_EDITORIAL_WORKFLOW_FILE', __FILE__ );
 define( 'VMFA_EDITORIAL_WORKFLOW_PATH', plugin_dir_path( __FILE__ ) );
 define( 'VMFA_EDITORIAL_WORKFLOW_URL', plugin_dir_url( __FILE__ ) );

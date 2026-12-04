@@ -126,7 +126,7 @@
 
 .vmfa-media-card:hover {
 	border-color: var(--wp-admin-theme-color, #2271b1);
-	box-shadow: var(--wpds-elevation-lg);
+	box-shadow: 0 5px 15px 0 #00000014, 0 15px 27px 0 #00000012, 0 30px 36px 0 #0000000a, 0 50px 43px 0 #00000005;
 	transform: translateY(-2px);
 }
 
@@ -362,7 +362,7 @@
 	background: var(--wpds-color-background-surface-neutral-strong);
 	border-radius: var(--wpds-border-radius-lg);
 	overflow: hidden;
-	box-shadow: var(--wpds-elevation-lg);
+	box-shadow: 0 5px 15px 0 #00000014, 0 15px 27px 0 #00000012, 0 30px 36px 0 #0000000a, 0 50px 43px 0 #00000005;
 	animation: vmfaSlideUp 0.2s ease;
 }
 
