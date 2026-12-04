@@ -1,7 +1,7 @@
 /**
  * Review page entry point.
  *
- * @package VmfaEditorialWorkflow
+ * @package
  */
 
 import '../../css/review.css';
@@ -73,7 +73,8 @@ import '../../css/review.css';
 
 		if ( actionBtn ) {
 			// Button enabled only when items selected AND destination chosen.
-			const hasDestination = destinationSelect && destinationSelect.value !== '';
+			const hasDestination =
+				destinationSelect && destinationSelect.value !== '';
 			actionBtn.disabled = count === 0 || ! hasDestination;
 		}
 	}
@@ -105,7 +106,8 @@ import '../../css/review.css';
 			const selectAllEl = $( '#vmfa-select-all' );
 			if ( selectAllEl ) {
 				selectAllEl.checked = all.length === checked.length;
-				selectAllEl.indeterminate = checked.length > 0 && checked.length < all.length;
+				selectAllEl.indeterminate =
+					checked.length > 0 && checked.length < all.length;
 			}
 		}
 	} );
@@ -116,8 +118,8 @@ import '../../css/review.css';
 	 * @return {Array} Selected IDs.
 	 */
 	function getSelectedIds() {
-		return Array.from( $$( 'input[name="vmfa-items[]"]:checked' ) ).map( ( cb ) =>
-			parseInt( cb.value, 10 )
+		return Array.from( $$( 'input[name="vmfa-items[]"]:checked' ) ).map(
+			( cb ) => parseInt( cb.value, 10 )
 		);
 	}
 
@@ -142,11 +144,11 @@ import '../../css/review.css';
 	/**
 	 * Make AJAX request.
 	 *
-	 * @param {Object}   options           Request options.
-	 * @param {string}   options.action    AJAX action.
-	 * @param {Object}   options.data      Additional data.
-	 * @param {Function} options.onSuccess Success callback.
-	 * @param {Function} options.onError   Error callback.
+	 * @param {Object}   options            Request options.
+	 * @param {string}   options.action     AJAX action.
+	 * @param {Object}   options.data       Additional data.
+	 * @param {Function} options.onSuccess  Success callback.
+	 * @param {Function} options.onError    Error callback.
 	 * @param {Function} options.onComplete Complete callback.
 	 */
 	function ajax( { action, data = {}, onSuccess, onError, onComplete } ) {
@@ -173,10 +175,8 @@ import '../../css/review.css';
 					if ( onSuccess ) {
 						onSuccess( response );
 					}
-				} else {
-					if ( onError ) {
-						onError( response );
-					}
+				} else if ( onError ) {
+					onError( response );
 				}
 			} )
 			.catch( () => {
@@ -199,7 +199,8 @@ import '../../css/review.css';
 		destinationSelect.addEventListener( 'change', function () {
 			const actionBtn = $( '#vmfa-bulk-action' );
 			if ( actionBtn ) {
-				const hasSelection = $$( 'input[name="vmfa-items[]"]:checked' ).length > 0;
+				const hasSelection =
+					$$( 'input[name="vmfa-items[]"]:checked' ).length > 0;
 				actionBtn.disabled = ! hasSelection || this.value === '';
 			}
 		} );
@@ -216,7 +217,9 @@ import '../../css/review.css';
 				return;
 			}
 
-			const ids = getSelectedIds().filter( ( id ) => ! processingIds.has( id ) );
+			const ids = getSelectedIds().filter(
+				( id ) => ! processingIds.has( id )
+			);
 			const destination = $( '#vmfa-destination-folder' )?.value;
 
 			if ( ids.length === 0 || ! destination ) {
@@ -225,10 +228,11 @@ import '../../css/review.css';
 
 			const isApprove = destination === 'approve';
 			const confirmMessage = isApprove
-				? ( i18n?.confirmApprove || 'Approve selected items?' )
-				: ( i18n?.confirmMove || 'Move selected items to this folder?' );
+				? i18n?.confirmApprove || 'Approve selected items?'
+				: i18n?.confirmMove || 'Move selected items to this folder?';
 
-			if ( ! confirm( confirmMessage ) ) {
+			// eslint-disable-next-line no-alert -- Native confirmation before bulk action.
+			if ( ! window.confirm( confirmMessage ) ) {
 				return;
 			}
 
@@ -239,8 +243,12 @@ import '../../css/review.css';
 			this.disabled = true;
 			this.textContent = i18n?.saving || 'Processing…';
 
-			const ajaxAction = isApprove ? 'vmfa_bulk_approve' : 'vmfa_bulk_assign';
-			const ajaxData = isApprove ? { ids } : { ids, folder_id: destination };
+			const ajaxAction = isApprove
+				? 'vmfa_bulk_approve'
+				: 'vmfa_bulk_assign';
+			const ajaxData = isApprove
+				? { ids }
+				: { ids, folder_id: destination };
 
 			ajax( {
 				action: ajaxAction,
@@ -255,7 +263,12 @@ import '../../css/review.css';
 					showNotice( 'success', response.data.message );
 				},
 				onError: ( response ) => {
-					showNotice( 'error', response?.data?.message || i18n?.error || 'An error occurred.' );
+					showNotice(
+						'error',
+						response?.data?.message ||
+							i18n?.error ||
+							'An error occurred.'
+					);
 					ids.forEach( ( id ) => processingIds.delete( id ) );
 				},
 				onComplete: () => {
@@ -305,7 +318,12 @@ import '../../css/review.css';
 				}
 			},
 			onError: ( response ) => {
-				showNotice( 'error', response?.data?.message || i18n?.error || 'An error occurred.' );
+				showNotice(
+					'error',
+					response?.data?.message ||
+						i18n?.error ||
+						'An error occurred.'
+				);
 				processingIds.delete( id );
 				button.disabled = false;
 				if ( card ) {
@@ -366,7 +384,10 @@ import '../../css/review.css';
 
 		// Close on overlay click.
 		overlay.addEventListener( 'click', function ( e ) {
-			if ( e.target === overlay || e.target.closest( '.vmfa-modal-close' ) ) {
+			if (
+				e.target === overlay ||
+				e.target.closest( '.vmfa-modal-close' )
+			) {
 				closePreviewModal( overlay );
 			}
 		} );
@@ -415,7 +436,9 @@ import '../../css/review.css';
 		// Handle dismiss button.
 		const dismissBtn = $( '.notice-dismiss', notice );
 		if ( dismissBtn ) {
-			dismissBtn.addEventListener( 'click', () => fadeOutAndRemove( notice ) );
+			dismissBtn.addEventListener( 'click', () =>
+				fadeOutAndRemove( notice )
+			);
 		}
 
 		// Auto-dismiss after 5 seconds.

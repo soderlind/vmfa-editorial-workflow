@@ -1,7 +1,7 @@
 /**
  * Test setup file for Vitest.
  *
- * @package VmfaEditorialWorkflow
+ * @package
  */
 
 import '@testing-library/jest-dom/vitest';

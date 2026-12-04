@@ -1,24 +1,23 @@
 /**
  * Build hierarchical folder options for select dropdowns.
  *
- * @package VmfaEditorialWorkflow
+ * @package
  */
 
 /**
  * Build folder options with hierarchy.
  *
- * @param {Array}    folders       Array of folder objects with id, name, parent, isSystem.
- * @param {Object}   options       Configuration options.
- * @param {string}   options.emptyLabel  Label for empty/default option.
- * @param {boolean}  options.excludeSystem  Whether to exclude system folders.
- * @param {Function} options.filter  Optional filter function for folders.
+ * @param {Array}    folders               Array of folder objects with id, name, parent, isSystem.
+ * @param {Object}   options               Configuration options.
+ * @param {string}   options.emptyLabel    Label for empty/default option.
+ * @param {boolean}  options.excludeSystem Whether to exclude system folders.
+ * @param {Function} options.filter        Optional filter function for folders.
  * @return {Array} Array of { value, label } options for SelectControl.
  */
-export function buildFolderOptions( folders, {
-	emptyLabel = '',
-	excludeSystem = false,
-	filter = null,
-} = {} ) {
+export function buildFolderOptions(
+	folders,
+	{ emptyLabel = '', excludeSystem = false, filter = null } = {}
+) {
 	const options = [];
 
 	if ( emptyLabel ) {
