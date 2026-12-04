@@ -3,7 +3,7 @@
  *
  * Forces non-admin users to use the folder sidebar view in Media Library.
  *
- * @package VmfaEditorialWorkflow
+ * @package
  */
 
 import '../css/media-library-enforcer.css';
@@ -16,10 +16,15 @@ import '../css/media-library-enforcer.css';
 	 */
 	function enforceFolderView() {
 		// Find the VMF folder toggle button.
-		var toggleButton = document.querySelector( '.vmf-folder-toggle-button' );
+		const toggleButton = document.querySelector(
+			'.vmf-folder-toggle-button'
+		);
 
 		// If toggle exists and is not active, click it to show folder sidebar.
-		if ( toggleButton && ! toggleButton.classList.contains( 'is-active' ) ) {
+		if (
+			toggleButton &&
+			! toggleButton.classList.contains( 'is-active' )
+		) {
 			toggleButton.click();
 		}
 	}
@@ -31,7 +36,7 @@ import '../css/media-library-enforcer.css';
 	 */
 	function blockViewToggle( e ) {
 		// Block folder toggle off.
-		var folderToggle = e.target.closest( '.vmf-folder-toggle-button' );
+		const folderToggle = e.target.closest( '.vmf-folder-toggle-button' );
 		if ( folderToggle && folderToggle.classList.contains( 'is-active' ) ) {
 			e.preventDefault();
 			e.stopPropagation();
@@ -39,7 +44,7 @@ import '../css/media-library-enforcer.css';
 		}
 
 		// Block list/grid view switch (these remove the folder sidebar).
-		var viewSwitch = e.target.closest(
+		const viewSwitch = e.target.closest(
 			'.view-switch a:not(.vmf-folder-toggle-button)'
 		);
 		if ( viewSwitch ) {

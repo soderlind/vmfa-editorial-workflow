@@ -20,23 +20,64 @@ use VirtualMediaFolders\Addon\AbstractPlugin;
  */
 final class Plugin extends AbstractPlugin {
 
+	/**
+	 * Access checker service.
+	 *
+	 * @var Services\AccessChecker
+	 */
 	private Services\AccessChecker $access_checker;
+
+	/**
+	 * Access enforcer.
+	 *
+	 * @var AccessEnforcer
+	 */
 	private AccessEnforcer $access_enforcer;
+
+	/**
+	 * Inbox service.
+	 *
+	 * @var Services\InboxService
+	 */
 	private Services\InboxService $inbox_service;
+
+	/**
+	 * Workflow state manager.
+	 *
+	 * @var WorkflowState
+	 */
 	private WorkflowState $workflow_state;
+
+	/**
+	 * Settings tab.
+	 *
+	 * @var Admin\SettingsTab|null
+	 */
 	private ?Admin\SettingsTab $settings_tab = null;
 
-	/** @inheritDoc */
+	/**
+	 * Get the plugin text domain.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_text_domain(): string {
 		return 'vmfa-editorial-workflow';
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Get the main plugin file path.
+	 *
+	 * @inheritDoc
+	 */
 	protected function get_plugin_file(): string {
 		return VMFA_EDITORIAL_WORKFLOW_FILE;
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Initialize plugin services.
+	 *
+	 * @inheritDoc
+	 */
 	protected function init_services(): void {
 		$this->access_checker  = new Services\AccessChecker();
 		$this->workflow_state  = new WorkflowState( $this->access_checker );
@@ -45,7 +86,11 @@ final class Plugin extends AbstractPlugin {
 		$this->settings_tab    = new Admin\SettingsTab();
 	}
 
-	/** @inheritDoc */
+	/**
+	 * Register WordPress hooks.
+	 *
+	 * @inheritDoc
+	 */
 	protected function init_hooks(): void {
 		// REST routes.
 		add_action( 'rest_api_init', [ $this, 'register_rest_routes' ] );
@@ -82,14 +127,29 @@ final class Plugin extends AbstractPlugin {
 		$settings_controller->register_routes();
 	}
 
+	/**
+	 * Get the access checker service.
+	 *
+	 * @return Services\AccessChecker
+	 */
 	public function get_access_checker(): Services\AccessChecker {
 		return $this->access_checker;
 	}
 
+	/**
+	 * Get the inbox service.
+	 *
+	 * @return Services\InboxService
+	 */
 	public function get_inbox_service(): Services\InboxService {
 		return $this->inbox_service;
 	}
 
+	/**
+	 * Get the workflow state manager.
+	 *
+	 * @return WorkflowState
+	 */
 	public function get_workflow_state(): WorkflowState {
 		return $this->workflow_state;
 	}

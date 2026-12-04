@@ -1,7 +1,7 @@
 /**
  * Tests for buildFolderOptions utility.
  *
- * @package VmfaEditorialWorkflow
+ * @package
  */
 
 import { describe, it, expect } from 'vitest';
@@ -26,7 +26,10 @@ describe( 'buildFolderOptions', () => {
 			emptyLabel: 'Select a folder',
 		} );
 
-		expect( result[ 0 ] ).toEqual( { value: '', label: 'Select a folder' } );
+		expect( result[ 0 ] ).toEqual( {
+			value: '',
+			label: 'Select a folder',
+		} );
 	} );
 
 	it( 'should build flat list from root folders', () => {
@@ -46,9 +49,18 @@ describe( 'buildFolderOptions', () => {
 	it( 'should build hierarchical options with prefix', () => {
 		const result = buildFolderOptions( mockFolders );
 
-		expect( result ).toContainEqual( { value: '3', label: 'Department A' } );
-		expect( result ).toContainEqual( { value: '4', label: '— Sub Department' } );
-		expect( result ).toContainEqual( { value: '5', label: '— — Deep Nested' } );
+		expect( result ).toContainEqual( {
+			value: '3',
+			label: 'Department A',
+		} );
+		expect( result ).toContainEqual( {
+			value: '4',
+			label: '— Sub Department',
+		} );
+		expect( result ).toContainEqual( {
+			value: '5',
+			label: '— — Deep Nested',
+		} );
 	} );
 
 	it( 'should exclude system folders when excludeSystem is true', () => {

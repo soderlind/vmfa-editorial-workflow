@@ -238,10 +238,6 @@
 	background: var(--wpds-color-background-interactive-neutral-weak-active);
 }
 
-.vmfa-role-header:hover .vmfa-role-count {
-	color: var(--wpds-color-foreground-content-neutral);
-}
-
 .vmfa-bulk-menu {
 	margin-right: 8px;
 }
@@ -272,6 +268,10 @@
 .vmfa-role-count {
 	font-size: 12px;
 	color: var(--wpds-color-foreground-content-neutral-weak);
+}
+
+.vmfa-role-header:hover .vmfa-role-count {
+	color: var(--wpds-color-foreground-content-neutral);
 }
 
 .vmfa-role-folders {
@@ -363,6 +363,7 @@
 	margin: 0 auto;
 }
 
+/* stylelint-disable-next-line no-descending-specificity -- No overlap. */
 .vmfa-system-folder td:first-child {
 	color: var(--wpds-color-foreground-content-neutral-weak);
 }

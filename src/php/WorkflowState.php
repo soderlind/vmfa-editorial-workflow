@@ -168,10 +168,10 @@ class WorkflowState {
 	 *
 	 * @param string $slug   Folder slug.
 	 * @param string $name   Folder display name.
-	 * @param int    $parent Parent term ID.
+	 * @param int    $parent_id Parent term ID.
 	 * @return int|false Term ID or false on failure.
 	 */
-	private function ensure_folder( string $slug, string $name, int $parent ) {
+	private function ensure_folder( string $slug, string $name, int $parent_id ) {
 		// Check if folder already exists.
 		$existing = get_term_by( 'slug', $slug, $this->taxonomy );
 
@@ -187,7 +187,7 @@ class WorkflowState {
 			$this->taxonomy,
 			[
 				'slug'   => $slug,
-				'parent' => $parent,
+				'parent' => $parent_id,
 			]
 		);
 
@@ -195,7 +195,7 @@ class WorkflowState {
 			return false;
 		}
 
-		$term_id = $result[ 'term_id' ];
+		$term_id = $result['term_id'];
 
 		// Mark as system folder.
 		update_term_meta( $term_id, self::META_SYSTEM_FOLDER, true );
@@ -211,7 +211,7 @@ class WorkflowState {
 	 * @param WP_Term       $term       Term object.
 	 * @return bool|WP_Error
 	 */
-	public function protect_system_folders( $can_delete, int $folder_id, WP_Term $term ) {
+	public function protect_system_folders( $can_delete, int $folder_id, WP_Term $term ) { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.FoundAfterLastUsed -- Hook callback signature.
 		if ( $this->is_system_folder( $folder_id ) ) {
 			return new WP_Error(
 				'vmfa_system_folder',
@@ -398,7 +398,7 @@ class WorkflowState {
 			'post_status'    => 'inherit',
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
-			'tax_query'      => [
+			'tax_query'      => [ // phpcs:ignore WordPress.DB.SlowDBQuery.slow_db_query_tax_query -- Folder-based lookup requires tax_query.
 				[
 					'taxonomy' => $this->taxonomy,
 					'terms'    => $folder_id,
@@ -466,7 +466,7 @@ class WorkflowState {
 	 * @param bool $enabled Whether to enable workflow.
 	 * @return bool True on success.
 	 */
-	public function set_workflow_enabled( bool $enabled ): bool {
+	public function set_workflow_enabled( bool $enabled ): bool { // phpcs:ignore Generic.CodeAnalysis.UnusedFunctionParameter.Found -- Kept for API compatibility.
 		// No-op: workflow is always enabled.
 		return true;
 	}
