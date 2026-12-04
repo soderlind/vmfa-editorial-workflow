@@ -5,6 +5,20 @@ All notable changes to this project will be documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Fixed
+
+- Uploads from users with an inbox always go to their inbox. Since Virtual Media Folders 2.3.1, uploading while a folder was open put the file in that folder, skipping the inbox and the folder's upload permission. The inbox now also takes precedence over Rules Engine matches.
+
+### Changed
+
+- Tested up to WordPress 7.2.
+
+### Developer
+
+- Inbox routing uses the `vmfo_upload_folder` filter (priority 20). `vmfa_inbox_assigned` still fires once the inbox folder is assigned.
+
 ## [1.9.0] - 2026-10-26
 
 ### Changed

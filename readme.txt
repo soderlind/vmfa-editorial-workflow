@@ -40,7 +40,7 @@ This add-on extends [Virtual Media Folders](https://github.com/soderlind/virtual
 Navigate to **Media → VMF Settings → Editorial Workflow** to configure:
 
 1. **Permission Matrix** — Set view/move/upload/remove permissions per folder per role
-2. **Inbox Mapping** — Assign default upload folders for each role
+2. **Inbox Mapping** — Assign an inbox folder to each role. Uploads from these roles always go to their inbox, even when uploaded while another folder is open or a Rules Engine rule matches
 3. **Approved Folder** — Choose which folder approved items are moved to
 
 = Supported Roles =
