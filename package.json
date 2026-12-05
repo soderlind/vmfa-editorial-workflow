@@ -20,7 +20,7 @@
 	},
 	"devDependencies": {
 		"@testing-library/jest-dom": "^6.9.1",
-		"@testing-library/react": "^16.3.2",
+		"@testing-library/react": "^16.3.3",
 		"@vitejs/plugin-react": "^6.0.3",
 		"@wordpress/scripts": "^34.0.0",
 		"@wordpress/theme": "1.2.0",
